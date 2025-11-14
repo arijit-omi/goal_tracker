@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - User Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-purple-100 via-blue-50 to-indigo-100 min-h-screen">
+  <nav class="bg-white shadow-md p-4">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold text-purple-600">
+        <i class="fas fa-users-cog mr-3"></i>User Management
+      </h1>
+      <button onclick="goToDashboard()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700">
+        Back to Dashboard
+      </button>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto p-6">
+    <!-- Users List Section -->
+    <div class="glass-card rounded-lg p-6 mb-6">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">
+        <i class="fas fa-list mr-2 text-purple-600"></i>All Registered Users
+      </h2>
+
+      <div id="usersList" class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Username</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Goals</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Habits</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <tr>
+              <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                <i class="fas fa-spinner fa-spin"></i> Loading users...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- User Details Section -->
+    <div id="userDetailsSection" class="hidden glass-card rounded-lg p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-gray-800">
+          <span id="userDetailUsername"></span>'s Data
+        </h2>
+        <button onclick="closeUserDetails()" class="bg-gray-400 text-white px-4 py-2 rounded-lg hover:bg-gray-500">
+          <i class="fas fa-times mr-2"></i>Close
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-lg">
+          <p class="text-gray-600 text-sm">Email</p>
+          <p id="userDetailEmail" class="text-lg font-bold text-gray-800"></p>
+        </div>
+        <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-lg">
+          <p class="text-gray-600 text-sm">Joined</p>
+          <p id="userDetailJoined" class="text-lg font-bold text-gray-800"></p>
+        </div>
+        <div class="bg-gradient-to-br from-indigo-50 to-indigo-100 p-4 rounded-lg">
+          <p class="text-gray-600 text-sm">Total Items</p>
+          <p id="userDetailTotal" class="text-lg font-bold text-gray-800"></p>
+        </div>
+      </div>
+
+      <!-- Goals Section -->
+      <div class="mb-8">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">
+          <i class="fas fa-bullseye text-purple-600 mr-2"></i>Goals
+        </h3>
+        <div id="userGoalsList" class="space-y-3">
+          <p class="text-gray-500">Loading...</p>
+        </div>
+      </div>
+
+      <!-- Habits Section -->
+      <div>
+        <h3 class="text-xl font-bold text-gray-800 mb-4">
+          <i class="fas fa-repeat text-purple-600 mr-2"></i>Habits
+        </h3>
+        <div id="userHabitsList" class="space-y-3">
+          <p class="text-gray-500">Loading...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:3000/api';
+
+    // Load all users on page load
+    window.addEventListener('DOMContentLoaded', loadAllUsers);
+
+    async function loadAllUsers() {
+      try {
+        const response = await fetch(`${API_URL}/admin/users`);
+        
+        if (!response.ok) {
+          throw new Error('Failed to load users');
+        }
+
+        const users = await response.json();
+        displayUsersList(users);
+      } catch (error) {
+        console.error('Error loading users:', error);
+        document.querySelector('tbody').innerHTML = `
+          <tr>
+            <td colspan="7" class="px-6 py-4 text-center text-red-500">
+              Error loading users: ${error.message}
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function displayUsersList(users) {
+      const tbody = document.querySelector('tbody');
+
+      if (users.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+              No users registered yet
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = users.map(user => `
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${user.id}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${escapeHtml(user.username)}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${escapeHtml(user.email)}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+              ${user.goals_count}
+            </span>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">
+              ${user.habits_count}
+            </span>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+            ${new Date(user.created_at).toLocaleDateString()}
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm">
+            <button 
+              onclick="viewUserData(${user.id}, '${escapeHtml(user.username)}')"
+              class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600 transition"
+            >
+              <i class="fas fa-eye mr-1"></i>View Data
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function viewUserData(userId, username) {
+      try {
+        const response = await fetch(`${API_URL}/admin/user/${userId}/data`);
+        
+        if (!response.ok) {
+          throw new Error('Failed to load user data');
+        }
+
+        const data = await response.json();
+        displayUserDetails(data);
+      } catch (error) {
+        console.error('Error loading user data:', error);
+        alert('Error loading user data: ' + error.message);
+      }
+    }
+
+    function displayUserDetails(data) {
+      const { user, goals, habits } = data;
+
+      // Update header info
+      document.getElementById('userDetailUsername').textContent = escapeHtml(user.username);
+      document.getElementById('userDetailEmail').textContent = escapeHtml(user.email);
+      document.getElementById('userDetailJoined').textContent = new Date(user.created_at).toLocaleDateString();
+      document.getElementById('userDetailTotal').textContent = `${goals.length + habits.length} items`;
+
+      // Display goals
+      const goalsList = document.getElementById('userGoalsList');
+      if (goals.length === 0) {
+        goalsList.innerHTML = '<p class="text-gray-500">No goals yet</p>';
+      } else {
+        goalsList.innerHTML = goals.map(goal => `
+          <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+            <div class="flex justify-between items-start">
+              <div class="flex-1">
+                <h4 class="font-bold text-gray-800">${escapeHtml(goal.title)}</h4>
+                ${goal.description ? `<p class="text-gray-600 text-sm">${escapeHtml(goal.description)}</p>` : ''}
+                <div class="flex items-center gap-4 text-xs text-gray-500 mt-2">
+                  <span>
+                    <span class="font-semibold px-2 py-1 rounded ${goal.status === 'completed' ? 'bg-green-200' : 'bg-yellow-200'}">${goal.status}</span>
+                  </span>
+                  ${goal.target_date ? `<span>Target: ${new Date(goal.target_date).toLocaleDateString()}</span>` : ''}
+                  <span>Created: ${new Date(goal.created_at).toLocaleDateString()}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Display habits
+      const habitsList = document.getElementById('userHabitsList');
+      if (habits.length === 0) {
+        habitsList.innerHTML = '<p class="text-gray-500">No habits yet</p>';
+      } else {
+        habitsList.innerHTML = habits.map(habit => `
+          <div class="bg-purple-50 border-l-4 border-purple-500 p-4 rounded">
+            <div class="flex justify-between items-start">
+              <div class="flex-1">
+                <h4 class="font-bold text-gray-800">${escapeHtml(habit.name)}</h4>
+                ${habit.description ? `<p class="text-gray-600 text-sm">${escapeHtml(habit.description)}</p>` : ''}
+                <div class="flex items-center gap-4 text-xs text-gray-500 mt-2">
+                  <span class="font-semibold px-2 py-1 rounded bg-purple-200">${habit.frequency}</span>
+                  ${habit.current_streak > 0 ? `<span><i class="fas fa-fire text-orange-500"></i> ${habit.current_streak} day streak</span>` : '<span>No streak</span>'}
+                  <span>Completed: ${habit.completed_count || 0} times</span>
+                  <span>Created: ${new Date(habit.created_at).toLocaleDateString()}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('userDetailsSection').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    function closeUserDetails() {
+      document.getElementById('userDetailsSection').classList.add('hidden');
+    }
+
+    function goToDashboard() {
+      window.location.href = 'dashboard.html';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

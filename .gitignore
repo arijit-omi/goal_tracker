@@ -1,0 +1,6 @@
+node_modules/
+goal_tracker.db
+.env
+*.log
+.DS_Store
+

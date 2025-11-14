@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Goal & Habit Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Navigation -->
+    <nav class="glass-card shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-bullseye text-3xl text-purple-600"></i>
+                    <h1 class="text-2xl font-bold text-gray-800">Goal Tracker</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="userGreeting" class="text-gray-700 font-semibold"></span>
+                    <button onclick="showAccountSwitcher()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition" title="Switch between accounts">
+                        <i class="fas fa-exchange-alt mr-2"></i>Accounts
+                    </button>
+                    <button onclick="goToAdmin()" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">
+                        <i class="fas fa-users-cog mr-2"></i>Admin
+                    </button>
+                    <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Tabs -->
+        <div class="flex space-x-4 mb-8">
+            <button 
+                id="goalsTab" 
+                onclick="switchTab('goals')"
+                class="px-6 py-3 bg-white text-purple-600 font-semibold rounded-lg shadow-lg hover:bg-purple-50 border-2 border-purple-600 transition">
+                <i class="fas fa-bullseye mr-2"></i>Goals
+            </button>
+            <button 
+                id="habitsTab" 
+                onclick="switchTab('habits')"
+                class="px-6 py-3 bg-white text-gray-600 font-semibold rounded-lg shadow hover:bg-gray-50 transition">
+                <i class="fas fa-repeat mr-2"></i>Habits
+            </button>
+        </div>
+
+        <!-- Goals Section -->
+        <div id="goalsSection" class="space-y-6">
+            <div class="glass-card rounded-2xl p-6 shadow-xl">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">
+                        <i class="fas fa-bullseye mr-2 text-purple-600"></i>My Goals
+                    </h2>
+                    <button 
+                        onclick="openGoalModal()"
+                        class="bg-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-700 transition transform hover:scale-105"
+                    >
+                        <i class="fas fa-plus mr-2"></i>New Goal
+                    </button>
+                </div>
+
+                <!-- Goals Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-purple-100 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Total Goals</p>
+                                <p id="totalGoals" class="text-3xl font-bold text-purple-600">0</p>
+                            </div>
+                            <i class="fas fa-bullseye text-4xl text-purple-300"></i>
+                        </div>
+                    </div>
+                    <div class="bg-green-100 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Completed</p>
+                                <p id="completedGoals" class="text-3xl font-bold text-green-600">0</p>
+                            </div>
+                            <i class="fas fa-check-circle text-4xl text-green-300"></i>
+                        </div>
+                    </div>
+                    <div class="bg-blue-100 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">In Progress</p>
+                                <p id="activeGoals" class="text-3xl font-bold text-blue-600">0</p>
+                            </div>
+                            <i class="fas fa-spinner text-4xl text-blue-300"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Goals List -->
+                <div id="goalsList" class="space-y-4">
+                    <!-- Goals will be dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Habits Section -->
+        <div id="habitsSection" class="space-y-6 hidden">
+            <div class="glass-card rounded-2xl p-6 shadow-xl">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">
+                        <i class="fas fa-repeat mr-2 text-purple-600"></i>My Habits
+                    </h2>
+                    <button 
+                        onclick="openHabitModal()"
+                        class="bg-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-700 transition transform hover:scale-105"
+                    >
+                        <i class="fas fa-plus mr-2"></i>New Habit
+                    </button>
+                </div>
+
+                <!-- Habits Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-purple-100 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Total Habits</p>
+                                <p id="totalHabits" class="text-3xl font-bold text-purple-600">0</p>
+                            </div>
+                            <i class="fas fa-repeat text-4xl text-purple-300"></i>
+                        </div>
+                    </div>
+                    <div class="bg-orange-100 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Today's Logs</p>
+                                <p id="todayLogs" class="text-3xl font-bold text-orange-600">0</p>
+                            </div>
+                            <i class="fas fa-calendar-day text-4xl text-orange-300"></i>
+                        </div>
+                    </div>
+                    <div class="bg-yellow-100 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Best Streak</p>
+                                <p id="bestStreak" class="text-3xl font-bold text-yellow-600">0</p>
+                            </div>
+                            <i class="fas fa-fire text-4xl text-yellow-300"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Habits List -->
+                <div id="habitsList" class="space-y-4">
+                    <!-- Habits will be dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Goal Modal -->
+    <div id="goalModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="glass-card rounded-2xl p-8 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <h3 id="goalModalTitle" class="text-2xl font-bold text-gray-800 mb-6">New Goal</h3>
+            <form id="goalForm">
+                <input type="hidden" id="goalId">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Title *</label>
+                        <input 
+                            type="text" 
+                            id="goalTitle" 
+                            required
+                            class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            placeholder="Enter goal title"
+                        >
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Description</label>
+                        <textarea 
+                            id="goalDescription"
+                            rows="3"
+                            class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            placeholder="Enter goal description"
+                        ></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Target Date</label>
+                        <input 
+                            type="date" 
+                            id="goalTargetDate"
+                            class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        >
+                    </div>
+                </div>
+                <div class="flex space-x-4 mt-6">
+                    <button 
+                        type="submit"
+                        class="flex-1 bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition"
+                    >
+                        Save
+                    </button>
+                    <button 
+                        type="button"
+                        onclick="closeGoalModal()"
+                        class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-400 transition"
+                    >
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Habit Modal -->
+    <div id="habitModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="glass-card rounded-2xl p-8 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <h3 id="habitModalTitle" class="text-2xl font-bold text-gray-800 mb-6">New Habit</h3>
+            <form id="habitForm">
+                <input type="hidden" id="habitId">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Name *</label>
+                        <input 
+                            type="text" 
+                            id="habitName" 
+                            required
+                            class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            placeholder="Enter habit name"
+                        >
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Description</label>
+                        <textarea 
+                            id="habitDescription"
+                            rows="3"
+                            class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            placeholder="Enter habit description"
+                        ></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Frequency</label>
+                        <select 
+                            id="habitFrequency"
+                            class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        >
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex space-x-4 mt-6">
+                    <button 
+                        type="submit"
+                        class="flex-1 bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition"
+                    >
+                        Save
+                    </button>
+                    <button 
+                        type="button"
+                        onclick="closeHabitModal()"
+                        class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-400 transition"
+                    >
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Account Switcher Modal -->
+    <div id="accountSwitcherModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="glass-card rounded-2xl p-6 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Switch Account</h3>
+                <button onclick="closeAccountSwitcher()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <div id="accountsList" class="space-y-2 max-h-96 overflow-y-auto">
+                <!-- Accounts will be listed here -->
+            </div>
+            <div class="mt-6 border-t pt-4">
+                <p class="text-sm text-gray-600 mb-3">Don't see your account?</p>
+                <a href="index.html" class="w-full block text-center bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-user-plus mr-2"></i>Register New Account
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
+
